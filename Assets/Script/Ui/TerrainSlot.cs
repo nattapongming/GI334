@@ -65,7 +65,7 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
     public void OnDrop(PointerEventData eventData)
     {
         if (centerHex || hex == null || hex.Labor != null) return;
-        if (hex.HexType == HexType.Ocean || hex.HasTown) return;
+        if (hex.HasTown) return;
 
         GameObject unitObj = eventData.pointerDrag;
         UnitDrag unitDrag = unitObj.GetComponent<UnitDrag>();
@@ -120,9 +120,13 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
         if (hex.YieldID == -1) return;
 
         // Formula to Adjust NormalYield *
+        int resullt = gameMgr.GetIfProductIDDoubledFromExpert(hex);
 
-        // Convert normal Yield to actual yield
-        actualYield[id] = normalYield[id];
+        if (resullt == id)
+            actualYield[id] = normalYield[id] * 2;
+        else
+            // Convert normal Yield to actual yield
+            actualYield[id] = normalYield[id];
     }
 
     public void AdjustActualYield()
