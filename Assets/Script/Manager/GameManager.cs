@@ -259,6 +259,7 @@ public class GameManager : MonoBehaviour
         {
             unit.CurHex.ClearForest();
             unit.UnitStatus = UnitStatus.None;
+            unit.ChangeStatusIcon();
         }
     }
 
@@ -268,6 +269,7 @@ public class GameManager : MonoBehaviour
         {
             GenerateTown(faction, unit.CurHex);
             unit.UnitStatus = UnitStatus.None;
+            unit.ChangeStatusIcon();
         }
     }
 

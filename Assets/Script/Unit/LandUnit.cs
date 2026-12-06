@@ -194,6 +194,7 @@ public class LandUnit : Unit
         {
             unitStatus = UnitStatus.Clearing;
             toolsNum -= 20;
+            ChangeStatusIcon();
         }
     }
 
@@ -228,6 +229,7 @@ public class LandUnit : Unit
         {
             unitStatus = UnitStatus.Building;
             toolsNum -= 20;
+            ChangeStatusIcon();
         }
     }
 

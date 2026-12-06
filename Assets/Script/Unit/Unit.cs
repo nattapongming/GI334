@@ -302,7 +302,7 @@ public class Unit : MonoBehaviour, IPointerClickHandler
                 break;
             default:
                 statusSprite.gameObject.SetActive(false);
-                statusSprite = null;
+                //statusSprite = null;
                 break;
         }
     }
