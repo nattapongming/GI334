@@ -87,6 +87,9 @@ public class NavalUnit : Unit
         if (destinationOnHex != null)
             CheckMoveToDestination();
 
+        if (faction == gameMgr.PlayerFaction)
+            gameMgr.CheckIfFoundNewLand(hex);
+
         //gameMgr.CheckShipToEurope();
         if (faction == gameMgr.PlayerFaction    // only YOUR ships (no pop-up on AI turn)
         && oldHex != hex                    // only if it really moved (not "clicked land")

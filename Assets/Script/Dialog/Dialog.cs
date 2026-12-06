@@ -159,6 +159,27 @@ public class Dialog : MonoBehaviour
             btnOkay.gameObject.SetActive(false);
     }
 
+    // New Word
+
+    public void NotifyAboutMakingLandFall()
+    {
+        if (notiText != null)
+        {
+            notiText.text = 
+                $"Press <color=yellow>Tab</color> to select other <color=yellow>Land Units</color>. " +
+                $"Then right click on land to make landfall.";
+        }
+
+        if (btnYes != null)
+            btnYes.gameObject.SetActive(false);
+
+        if (btnNo != null)
+            btnNo.gameObject.SetActive(false);
+
+        if (btnOkay != null)
+            btnOkay.gameObject.SetActive(true);
+    }
+
     // Go to Europe
 
     public void DialogGoToEuropeInit(DialogData data)

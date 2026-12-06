@@ -24,6 +24,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool showingText;
     [SerializeField] private int oceanEdgeIndex;
 
+    private bool foundNewLand = false; // has plater found a new world?
+    public bool FoundNewLand { get { return foundNewLand; } set { foundNewLand = value; } }
+
 
     // Biome placement
 
@@ -209,6 +212,23 @@ public class GameManager : MonoBehaviour
         List<Hex> adjHexes = HexCalculator.GetHexAround(allHexes, centerHex);
 
         return (adjHexes.Contains(targetHex)) ? true : false;
+    }
+
+    public bool CheckIfHexAroundHasLand(Hex hex)
+    {
+        return HexCalculator.CheckIfHexAroundHasLand(allHexes, hex);
+    }
+
+    public void CheckIfFoundNewLand(Hex hex)
+    {
+        if (foundNewLand == false)
+        {
+            if (CheckIfHexAroundHasLand(hex))
+            {
+                DialogManager.instance.ToggleNewLandEvent(true);
+                foundNewLand = true;
+            }            
+        }
     }
 
     // Turn method

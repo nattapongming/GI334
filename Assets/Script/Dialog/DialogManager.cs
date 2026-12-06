@@ -6,11 +6,20 @@ public class DialogManager : MonoBehaviour
 
     [SerializeField] private DialogData[] dialogDatas;
 
+    [SerializeField] private GameObject[] eventPanels;
+
     public static DialogManager instance;
 
     void Awake()
     {
         instance = this;
+    }
+
+    // Event
+
+    public void ToggleNewLandEvent(bool flag)
+    {
+        eventPanels[0].SetActive(flag);
     }
 
     // go to europe
@@ -86,6 +95,19 @@ public class DialogManager : MonoBehaviour
             ToggleForeignDialog(false);
         else
             dialogs[3].ThisMeansWar(GameManager.instance.CurForeignFaction);
+    }
+
+    // Scout
+
+    public void ShowScoutToMakeLandFall()
+    {
+        dialogs[4].gameObject.SetActive(true);
+        dialogs[4].NotifyAboutMakingLandFall();
+    }
+
+    public void ToggleScoutDialog(bool flag)
+    {
+        dialogs[4].gameObject.SetActive(flag);
     }
 
     // Colony
