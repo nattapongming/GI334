@@ -67,5 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "GI334.slnx"
+    "dotnet.defaultSolution": "GI334.slnx",
+    "dotnet.projects.enableFileBasedPrograms": false
 }

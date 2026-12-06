@@ -15,7 +15,22 @@ public enum LandUnitType
     Lumberjacks,
     Carpenters,
     OreMiners,
-    Blacksmiths
+    Blacksmiths,
+    SugarPlanters,
+    TobaccoPlanters,
+    CottonPlanters,
+    FurTrappers,
+    SilverMiners,
+    Ranchers,
+    RumDistillers,
+    Tobacconists,
+    CottonWeavers,
+    FurTraders,
+    Missionaries,
+    FirebrandPreachers,
+    Statesmen,
+    Gunsmiths,
+    PettyCriminals
 }
 
 public class LandUnit : Unit
@@ -101,9 +116,12 @@ public class LandUnit : Unit
 
         if (hex.HexType != HexType.Ocean)
         {
-        if (destinationOnHex != null)
-            CheckMoveToDestination();   // ← moved here: keep walking on land
-        return;
+            if (faction == gameMgr.PlayerFaction)
+                gameMgr.CheckUnmetFaction(this);   // meet new factions while walking on land
+
+            if (destinationOnHex != null)
+                CheckMoveToDestination();   // ← moved here: keep walking on land
+            return;
         }
 
         // Check again if this ship can be boarded

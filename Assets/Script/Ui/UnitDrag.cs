@@ -69,7 +69,7 @@ public class UnitDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
 
         iconParent = transform.parent;
         transform.SetParent(transform.root);
-        transform.SetAsFirstSibling();
+        transform.SetAsLastSibling();
         unitImage.raycastTarget = false;
     }
 

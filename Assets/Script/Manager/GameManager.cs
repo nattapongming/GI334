@@ -764,6 +764,10 @@ public class GameManager : MonoBehaviour
         ship.gameObject.SetActive(true);
         ship.gameObject.transform.position = ship.CurPos;
 
+        // passengers arrive on the map with the ship
+        foreach (LandUnit passenger in ship.Passengers)
+            passenger.SetUpPosition(hex);
+
         ClearDarkFogAroundUnit(ship);
         SelectPlayerUnit(ship);
         CameraController.instance.MoveCamera(ship.CurPos);
@@ -830,7 +834,7 @@ public class GameManager : MonoBehaviour
             //ArriveAtPort
             unit.UnitStatus = UnitStatus.None;
             unit.ChangeStatusIcon();
-            gameObject.transform.parent = faction.UnitParent.transform;
+            unit.transform.parent = faction.UnitParent.transform;
             unit.TransportShip = null;
         }
         ship.Passengers.Clear();
@@ -854,6 +858,7 @@ public class GameManager : MonoBehaviour
         LandUnit unit = obj.GetComponent<LandUnit>();
 
         unit.UnitInit(this, UiManager.instance, playerFaction, landUnitData[id]);
+        unit.SetUpPosition(hex);
         playerFaction.Units.Add(unit);
         unit.UnitStatus = UnitStatus.Hidden;
 

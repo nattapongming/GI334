@@ -70,10 +70,12 @@ public class NavalUnit : Unit
 
         foreach (LandUnit unit in passengers)
         {
-            // remove passenger from old ocean hex
-            unit.CurHex.UnitsInHex.Remove(unit);
+            // remove passenger from old ocean hex (null if they boarded in Europe)
+            if (unit.CurHex != null)
+                unit.CurHex.UnitsInHex.Remove(unit);
             // Add passenger to new ocean hex
-            hex.UnitsInHex.Add(unit);
+            if (!hex.UnitsInHex.Contains(unit))
+                hex.UnitsInHex.Add(unit);
 
             unit.CurHex = hex;
             unit.CurPos = hex.Pos;

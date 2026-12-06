@@ -149,6 +149,7 @@ public class UiManager : MonoBehaviour
     {
         DestoryOldUnitDrag();
         SetUpHexSlots(curHex, aroundHexes);
+        CheckShipArriveWithPassenger(curHex); // passengers get off the ship at the town
         SetupUnitDragOutSideTown(curHex);
         SetUpUnitDragWorkingInTerrain();
         SetupYieldInTerrain();
