@@ -22,6 +22,11 @@ public class DialogManager : MonoBehaviour
         eventPanels[0].SetActive(flag);
     }
 
+    public void ToggleMakeLandfallEvent(bool flag)
+    {
+        eventPanels[1].SetActive(flag);
+    }
+
     // go to europe
 
     public void GoToEuropeQuestion()
@@ -146,6 +151,12 @@ public class DialogManager : MonoBehaviour
         string text = "There is no forest to clear here. " +
         "Move this unit onto a <color=yellow>forest</color> and press <color=yellow>P</color> to clear it.";
         dialogs[6].ShowNotiText(text);
+    }
+
+    public void ShowColonyNotifyBuildSettlement()
+    {
+        ToggleColonyDialog(true);
+        dialogs[6].NotifyAboutBuildingSettlement();
     }
 
     // Army

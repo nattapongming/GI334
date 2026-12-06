@@ -121,6 +121,9 @@ public class LandUnit : Unit
 
             if (destinationOnHex != null)
                 CheckMoveToDestination();   // ← moved here: keep walking on land
+
+            if (faction == gameMgr.PlayerFaction)
+                gameMgr.CheckIfFirstTimeMakeLandfall(curHex);
             return;
         }
 

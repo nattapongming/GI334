@@ -180,6 +180,29 @@ public class Dialog : MonoBehaviour
             btnOkay.gameObject.SetActive(true);
     }
 
+    public void NotifyAboutBuildingSettlement()
+    {
+        if (notiText != null)
+        {
+            notiText.text = 
+                $"Find a suitable clear land and press <color=yellow>B</color> to build a settlement. " +
+                $"You can press <color=yellow>P</color> to cut trees.";
+        }
+
+        if (btnYes != null)
+            btnYes.gameObject.SetActive(false);
+
+        if (btnNo != null)
+            btnNo.gameObject.SetActive(false);
+
+        if (btnOkay != null)
+        {
+            btnOkay.gameObject.SetActive(true);
+            btnOkay.onClick.RemoveAllListeners();
+            btnOkay.onClick.AddListener(() => DialogManager.instance.ToggleColonyDialog(false));        
+        }
+    }
+
     // Go to Europe
 
     public void DialogGoToEuropeInit(DialogData data)

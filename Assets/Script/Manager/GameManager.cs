@@ -24,9 +24,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool showingText;
     [SerializeField] private int oceanEdgeIndex;
 
+    // Event
+
     private bool foundNewLand = false; // has plater found a new world?
     public bool FoundNewLand { get { return foundNewLand; } set { foundNewLand = value; } }
 
+    private bool firstTimeMakeLandfall = false;
+    public bool FirstTimeMakeLandfall { get { return firstTimeMakeLandfall; } set { firstTimeMakeLandfall = value; } }
 
     // Biome placement
 
@@ -219,6 +223,8 @@ public class GameManager : MonoBehaviour
         return HexCalculator.CheckIfHexAroundHasLand(allHexes, hex);
     }
 
+    // Event method
+
     public void CheckIfFoundNewLand(Hex hex)
     {
         if (foundNewLand == false)
@@ -228,6 +234,16 @@ public class GameManager : MonoBehaviour
                 DialogManager.instance.ToggleNewLandEvent(true);
                 foundNewLand = true;
             }            
+        }
+    }
+
+    public void CheckIfFirstTimeMakeLandfall(Hex hex)
+    {
+        if (firstTimeMakeLandfall == false 
+        && hex.HexType != HexType.Ocean)
+        {
+            DialogManager.instance.ToggleMakeLandfallEvent(true);
+            firstTimeMakeLandfall = true;
         }
     }
 
