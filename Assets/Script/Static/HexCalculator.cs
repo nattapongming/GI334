@@ -95,6 +95,15 @@ public static class HexCalculator
         } return false;
     }
 
+    public static Unit CheckIfThisHexHasOtherFactionUnit(Hex hex, Faction faction)
+    {
+        foreach (Unit u in hex.UnitsInHex)
+        {
+            if (u.Faction != faction) return u;
+        }
+        return null;
+    }
+
     public static Hex[] GetHexAroundToArray(Hex[,] hexes, Hex center)
     {
         Hex[] hexArray = new Hex[6];

@@ -246,10 +246,14 @@ public class Hex : MonoBehaviour, IPointerClickHandler
 
             if (gameManager.CheckIfHexIsAdjacent(gameManager.CurUnit.CurHex, this))
             {
-                Unit enemy = FindEnemyUnit(curUnit.Faction);
-
-                if (enemy != null)
-                    curUnit.AttackUnit(this, enemy);   // enemy here → attack
+                Unit target = HexCalculator.CheckIfThisHexHasOtherFactionUnit(this, gameManager.CurUnit.Faction);
+                if (target != null)
+                {
+                    if (target.Faction.AtPeaceWithPlayer == false) // normal attack
+                        gameManager.CurUnit.AttackUnit(target.CurHex, target);
+                    else // declare war
+                        gameManager.ToAttackNationAtPeace(target);
+                }
                 else
                     curUnit.PrepareMoveToHex(this);    // empty / friendly → move
             }

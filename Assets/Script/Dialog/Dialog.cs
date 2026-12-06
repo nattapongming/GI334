@@ -58,6 +58,51 @@ public class Dialog : MonoBehaviour
             btnOkay.gameObject.SetActive(true); 
     }
 
+    // Ralation
+
+    public void ToDeclareWarQuestion(Faction faction)
+    {
+        if (notiText != null)
+        {
+            notiText.text = 
+                    ($"We are currently at peace with <color=yellow>{faction.Nation}</color>. " +
+                    $"Do you really want to attack?");
+        }
+
+        if (yesText != null)
+            yesText.text = ($"Yes, let's declare WAR on them!!!");
+
+        if (noText != null)
+            noText.text = ($"No, call off the attack.");
+
+        if (btnYes != null)
+            btnYes.gameObject.SetActive(true);
+
+        if (btnNo != null)
+            btnNo.gameObject.SetActive(true);
+
+        if (btnOkay != null)
+            btnOkay.gameObject.SetActive(false);
+    }
+
+    public void YouHaveDeclaredWarByAttack(Faction faction)
+    {
+        if (notiText != null)
+        {
+            notiText.text = 
+                ($"You are now at war with <color=yellow>{faction.Nation}</color>.");
+        }
+
+        if (btnYes != null)
+            btnYes.gameObject.SetActive(false);
+
+        if (btnNo != null)
+            btnNo.gameObject.SetActive(false);
+
+        if (btnOkay != null)
+            btnOkay.gameObject.SetActive(true);
+    }
+
     public void ThisMeansWar(Faction faction)
     {
         if (notiText != null)

@@ -78,6 +78,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Unit curAiUnit;
     public Unit CurAiUnit { get { return curAiUnit; } set { curAiUnit = value; } }
 
+    [SerializeField] private Unit curTarget; // enemy unit the player wants to attack
+    public Unit CurTarget { get { return curTarget; } set { curTarget = value; } }
+
     [SerializeField] private Town curTown;
     public Town CurTown { get { return curTown; } set { curTown = value; } }
 
@@ -956,6 +959,17 @@ public class GameManager : MonoBehaviour
     }
 
     // Combat
+
+    public void ToAttackNationAtPeace(Unit defender)
+    {
+        if (defender.Faction != null)
+        {
+            curForeignFaction = defender.Faction;
+            curTarget = defender;
+            DialogManager.instance.ToggleArmyDialog(true);
+            DialogManager.instance.WhetherToDeclareWarOnNation();
+        }
+    }
 
     private IEnumerator ShowCausaltyReportWait(float seconds)
     {

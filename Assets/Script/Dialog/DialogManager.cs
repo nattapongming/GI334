@@ -126,6 +126,35 @@ public class DialogManager : MonoBehaviour
         dialogs[6].ShowNotiText(text);
     }
 
+    // Army
+
+    public void ToggleArmyDialog(bool flag)
+    {
+        dialogs[2].gameObject.SetActive(flag);
+    }
+
+    public void WhetherToDeclareWarOnNation()
+    {
+        GameManager.instance.CurForeignFaction.MetByPlayer = true;
+        dialogs[2].ToDeclareWarQuestion(GameManager.instance.CurForeignFaction);
+    }
+
+    public void LetsDeclarWarOnThem()
+    {
+        GameManager.instance.CurForeignFaction.AtPeaceWithPlayer = false;
+        dialogs[2].YouHaveDeclaredWarByAttack(GameManager.instance.CurForeignFaction);
+    }
+
+    public void AttackAfterDeclareWar()
+    {
+        ToggleArmyDialog(false);
+        if (GameManager.instance.CurTarget != null)
+        {
+            Unit defender = GameManager.instance.CurTarget;
+            GameManager.instance.CurUnit.AttackUnit(defender.CurHex, defender);
+        }
+    }
+
     // King
 
     public void ToggleKingDialog(bool flag)
