@@ -61,6 +61,23 @@ public class DialogManager : MonoBehaviour
         dialogs[0].gameObject.SetActive(flag);
     }
 
+    // Trade
+
+    public void ToggleTradeDialog(bool flag)
+    {
+        dialogs[7].gameObject.SetActive(flag);
+    }
+
+    public void PriceChangeNotification(int id, int newPrice)
+    {
+        dialogs[7].gameObject.SetActive(true);
+
+        string productName = GameManager.instance.ProductDatas[id].productName;
+        string newPriceString = newPrice.ToString();
+
+        dialogs[7].PriceInEuropeChange(productName, newPriceString);
+    }
+
     // Combat
 
     public void ShowCombatResult(Unit winner, Unit loser)

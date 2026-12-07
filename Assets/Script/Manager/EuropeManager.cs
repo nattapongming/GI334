@@ -6,6 +6,8 @@ public class EuropeManager : MonoBehaviour
 {
     private const int EUROPE_DISTANCE = 3;
 
+    private int normalStock = 500;
+
     // Ships To Europe
     [SerializeField] private List<ShipInTransit> shipsToEurope = new List<ShipInTransit>();
     public List<ShipInTransit> ShipsToEurope { get { return shipsToEurope; } set { shipsToEurope = value; } }
@@ -55,7 +57,7 @@ public class EuropeManager : MonoBehaviour
                 new EUStock(i,
                 gameMgr.ProductDatas[i].startBit,
                 gameMgr.ProductDatas[i].startAsk,
-                500);
+                normalStock);
         }
     }
 
@@ -148,9 +150,25 @@ public class EuropeManager : MonoBehaviour
         UiManager.instance.RefreshEuropePanel();
     }
 
-    public void UpdateEuropePrice(int i, int increment)
+    public void UpdateEuropePrice(int i)
     {
-        europeStocks[i].UpdatePrice(increment);
+        int diffStock = europeStocks[i].Quantity - normalStock;
+
+        int diffPrice = diffStock / -100;
+
+        europeStocks[i].UpdatePrice(diffPrice);
+
+        if (diffPrice != 0)
+            DialogManager.instance.PriceChangeNotification(i, europeStocks[i].BidPrice);
+    }
+
+    public void ConsumeEUStock()
+    {
+        for (int i = 0; i < europeStocks.Length; i++)
+        {
+            europeStocks[i].UpdateQuantity(Random.Range(-1, -20));
+            UpdateEuropePrice(i);
+        }
     }
 
     public void AllowToGoToNewWorld(NavalUnit ship)

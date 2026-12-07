@@ -27,9 +27,20 @@ public class EUStock
         bidPrice += increment;
         if (bidPrice < 0)
             bidPrice = 0;
+        else if (bidPrice > 19)
+            bidPrice = 19;
 
         askPrice += increment;
         if (askPrice < 0)
             askPrice = 0;
+            else if (askPrice > 20)
+            askPrice = 20;
+    }
+
+    public void UpdateQuantity(int n)
+    {
+        quantity += n;
+        if (quantity < 0)
+            quantity = 0;
     }
 }

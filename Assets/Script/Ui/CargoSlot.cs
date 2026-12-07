@@ -53,6 +53,8 @@ public class CargoSlot : MonoBehaviour, IDropHandler
             gameMgr.PlayerFaction.Money -=
                 loaded * EUMgr.EuropeStocks[stockDrag.Cargo.ProductID].AskPrice; // ← pay only for that
             uiMgr.UpdateMoneyEuropeText();
+
+            EUMgr.UpdateEuropePrice(stockDrag.Cargo.ProductID);
         }
         else uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlots);
 

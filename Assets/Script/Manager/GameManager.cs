@@ -266,7 +266,10 @@ public class GameManager : MonoBehaviour
         playerTurn = true;
         SelectPlayerFirstUnit();
         AccumulateStockAllTowns();
+
         EuropeManager.instance.UpdateShipInTransitTurn();
+
+        EuropeManager.instance.ConsumeEUStock();
     }
 
     // Unit method
