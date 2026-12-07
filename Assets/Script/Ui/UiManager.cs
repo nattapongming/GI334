@@ -810,6 +810,21 @@ public class UiManager : MonoBehaviour
         }
     }
 
+    public void CreateRandomImmigrantsUnitDragInEuropePort(int i) // Create random immigrants to new world
+    {
+        LandUnit landUnit = GameManager.instance.GenerateHiddenLandUnit(i);
+        EuropeManager.instance.LandUnitsInEurope.Add(landUnit);
+
+        // Hide unit's game object in map01
+        landUnit.gameObject.SetActive(false);
+
+        GameObject unitObj = Instantiate(unitDragPrefab, europePortUnitParent.transform);
+        waitingLandUnitsInEuropeIcons.Add(unitObj);
+
+        UnitDrag unitDrag = unitObj.GetComponent<UnitDrag>();
+        unitDrag.UnitInit(landUnit);
+    }
+
     public void TogglePurchasePanel(bool flag)
     {
         purchaseShipPanel.SetActive(flag);

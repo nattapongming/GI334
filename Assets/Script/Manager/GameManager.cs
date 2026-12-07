@@ -267,6 +267,8 @@ public class GameManager : MonoBehaviour
         SelectPlayerFirstUnit();
         AccumulateStockAllTowns();
 
+        EuropeManager.instance.RandomImmigrantsToNewWorld();
+
         EuropeManager.instance.UpdateShipInTransitTurn();
 
         EuropeManager.instance.ConsumeEUStock();

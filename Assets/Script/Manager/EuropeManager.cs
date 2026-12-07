@@ -171,6 +171,21 @@ public class EuropeManager : MonoBehaviour
         }
     }
 
+    public void RandomImmigrantsToNewWorld()
+    {
+        int n = Random.Range(0, 100);
+
+        if (n < 10) // 100 for testing
+        {
+            int max = GameManager.instance.LandUnitData.Length;
+            int id = Random.Range(0, max);
+            if (id == 3 || id == 4) //Indian
+                return;
+                UiManager.instance.CreateRandomImmigrantsUnitDragInEuropePort(id);
+                DialogManager.instance.ImmigrrantsNotification(id);
+        }
+    }
+
     public void AllowToGoToNewWorld(NavalUnit ship)
     {
         if (!shipsInEurope.Contains(ship)) return;   // only ships docked in Europe may leave

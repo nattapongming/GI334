@@ -78,6 +78,21 @@ public class DialogManager : MonoBehaviour
         dialogs[7].PriceInEuropeChange(productName, newPriceString);
     }
 
+    // Religious
+
+    public void ToggleReligiousDialog(bool flag)
+    {
+        dialogs[8].gameObject.SetActive(flag);
+    }
+
+    public void ImmigrrantsNotification(int id)
+    {
+        ToggleReligiousDialog(true);
+
+        string unitName = GameManager.instance.LandUnitData[id].unitName;
+        dialogs[8].NotifyAboutImmigrantsWaiting(unitName);
+    }
+
     // Combat
 
     public void ShowCombatResult(Unit winner, Unit loser)

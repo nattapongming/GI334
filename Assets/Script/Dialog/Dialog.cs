@@ -226,7 +226,28 @@ public class Dialog : MonoBehaviour
         }
     }
 
-    
+    public void NotifyAboutImmigrantsWaiting(string unitName)
+    {
+        if (notiText != null)
+        {
+            notiText.text = 
+                $"Due to religious unrest, <color=yellow>{unitName}</color> wants to immigrate to the new world. " +
+                $"They are waiting at your Europe home port. Press <color=yellow>E</color>.";
+        }
+
+        if (btnYes != null)
+            btnYes.gameObject.SetActive(false);
+
+        if (btnNo != null)
+            btnNo.gameObject.SetActive(false);
+
+        if (btnOkay != null)
+        {
+            btnOkay.gameObject.SetActive(true);
+            btnOkay.onClick.RemoveAllListeners();
+            btnOkay.onClick.AddListener(() => DialogManager.instance.ToggleReligiousDialog(false));
+        }
+    }
 
     // Go to Europe
 
