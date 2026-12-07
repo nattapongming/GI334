@@ -18,4 +18,5 @@ MonoBehaviour:
   flagIcon: {fileID: 21300000, guid: 34bfc24f8ca9ce84899323dfc294353d, type: 3}
   shieldIcon: {fileID: 21300000, guid: 34bfc24f8ca9ce84899323dfc294353d, type: 3}
   unitIcon: {fileID: 0}
-  townIcon: {fileID: 21300000, guid: 68a910725a05b8a4f8a9a945938a73b3, type: 3}
+  townIcon: {fileID: 5140275912701695369, guid: 820cb1642d7f5cc439b23b662b1cb4c8, type: 3}
+  leaderSprite: {fileID: -3676600008666349803, guid: b03705f8848f2144fa3509f8ebf382af, type: 3}
