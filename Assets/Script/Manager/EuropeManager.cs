@@ -102,6 +102,9 @@ public class EuropeManager : MonoBehaviour
                 shipsInEurope.Add(shipsInTransit.Ship);
                 shipsReachEurope.Add(shipsInTransit);
 
+                // First time bringing goods back to sell in Europe
+                GameManager.instance.CheckIfFirstGoodsToEurope(shipsInTransit.Ship);
+
                 // Passenger arrives Europe
                 foreach (LandUnit passenger in shipsInTransit.Ship.Passengers)
                 {

@@ -32,6 +32,12 @@ public class GameManager : MonoBehaviour
     private bool firstTimeMakeLandfall = false;
     public bool FirstTimeMakeLandfall { get { return firstTimeMakeLandfall; } set { firstTimeMakeLandfall = value; } }
 
+    private bool firstColonyBuilt = false; // has player built the first colony?
+    public bool FirstColonyBuilt { get { return firstColonyBuilt; } set { firstColonyBuilt = value; } }
+
+    private bool firstGoodsToEurope = false; // has player shipped goods back to Europe?
+    public bool FirstGoodsToEurope { get { return firstGoodsToEurope; } set { firstGoodsToEurope = value; } }
+
     // Biome placement
 
 
@@ -247,6 +253,27 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void CheckIfFirstColonyBuilt(Faction faction)
+    {
+        if (firstColonyBuilt == false
+        && faction == playerFaction)
+        {
+            DialogManager.instance.ToggleFirstColonyEvent(true);
+            firstColonyBuilt = true;
+        }
+    }
+
+    public void CheckIfFirstGoodsToEurope(NavalUnit ship)
+    {
+        if (firstGoodsToEurope == false
+        && ship.Faction == playerFaction
+        && ship.CargoList.Exists(cargo => cargo.Quantity > 0))
+        {
+            DialogManager.instance.ToggleFirstGoodsToEuropeEvent(true);
+            firstGoodsToEurope = true;
+        }
+    }
+
     // Turn method
 
     public void EndTurn()
@@ -323,6 +350,7 @@ public class GameManager : MonoBehaviour
         if (unit.UnitStatus == UnitStatus.Building)
         {
             GenerateTown(faction, unit.CurHex);
+            CheckIfFirstColonyBuilt(faction);
             unit.UnitStatus = UnitStatus.None;
             unit.ChangeStatusIcon();
         }

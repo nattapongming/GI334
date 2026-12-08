@@ -27,6 +27,16 @@ public class DialogManager : MonoBehaviour
         eventPanels[1].SetActive(flag);
     }
 
+    public void ToggleFirstColonyEvent(bool flag)
+    {
+        eventPanels[2].SetActive(flag);
+    }
+
+    public void ToggleFirstGoodsToEuropeEvent(bool flag)
+    {
+        eventPanels[3].SetActive(flag);
+    }
+
     // go to europe
 
     public void GoToEuropeQuestion()
