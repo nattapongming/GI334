@@ -11,11 +11,15 @@ public class AiManager : MonoBehaviour
     private int[,] relation;
     private bool[,] atWar;      // AI vs AI wars (wars with the player use Faction.AtPeaceWithPlayer)
     private int[,] warTurns;    // how long a war has lasted
+    private int[,] lastCombat;  // game turn of the last battle between two factions
     private bool initialized;
 
     private const int DECLARE_WAR_SCORE = -60;   // this hostile (and strong enough) -> war
     private const int MAKE_PEACE_SCORE = -20;    // war weariness brought it back to here -> peace
-    private const int MAX_WAR_TURNS = 15;        // no war lasts forever
+    private const int MIN_WAR_TURNS = 10;        // a war lasts at least this long
+    private const int MAX_WAR_TURNS = 25;        // no war lasts forever
+    private const int CALM_TURNS = 3;            // no peace within this many turns of a battle
+    private const int WAR_DECLARED_PENALTY = -40;
     private const int PLAYER_PEACE_TURNS = 20;   // AI won't declare war on the player before this turn
     private const int ENGAGE_RANGE = 6;          // hexes: AI units hunt enemies this close
 
@@ -37,6 +41,7 @@ public class AiManager : MonoBehaviour
         relation = new int[n, n];
         atWar = new bool[n, n];
         warTurns = new int[n, n];
+        lastCombat = new int[n, n];
 
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
@@ -137,10 +142,49 @@ public class AiManager : MonoBehaviour
     {
         EnsureInit();
         ChangeRelation(attacker, defender, -25);
+        MarkCombat(attacker, defender);
 
         Faction player = GameManager.instance.PlayerFaction;
         if (attacker != player && defender != player && !AtWar(attacker, defender))
             SetWar(attacker, defender, true);
+    }
+
+    // The player declared war through a dialog: the relation drops and the war clock starts from zero
+    public void OnWarDeclared(Faction a, Faction b)
+    {
+        EnsureInit();
+        int i = Index(a), j = Index(b);
+        if (i < 0 || j < 0 || i == j) return;
+
+        ChangeRelation(a, b, WAR_DECLARED_PENALTY);
+        warTurns[i, j] = 0; warTurns[j, i] = 0;
+        MarkCombat(a, b);
+    }
+
+    private void MarkCombat(Faction a, Faction b)
+    {
+        int i = Index(a), j = Index(b);
+        if (i < 0 || j < 0) return;
+        int turn = GameManager.instance.GameTurn;
+        lastCombat[i, j] = turn; lastCombat[j, i] = turn;
+    }
+
+    // Is either side standing inside the other's settlement right now?
+    private bool IsOccupying(Faction a, Faction b)
+    {
+        foreach (Town t in a.Towns)
+            if (t != null && t.CurHex != null && t.CurHex.UnitsInHex.Exists(u => u != null && u.Faction == b)) return true;
+        foreach (Town t in b.Towns)
+            if (t != null && t.CurHex != null && t.CurHex.UnitsInHex.Exists(u => u != null && u.Faction == a)) return true;
+        return false;
+    }
+
+    // Someone burned a native village: every native nation remembers it
+    public void OnVillageDestroyed(Faction attacker)
+    {
+        EnsureInit();
+        foreach (Faction f in GameManager.instance.Factions)
+            if (!f.IsEuropean && f != attacker) ChangeRelation(attacker, f, -30);
     }
 
     // Once per AI turn: scores drift, borders create tension, wars start and end
@@ -171,7 +215,8 @@ public class AiManager : MonoBehaviour
                 if (war)
                 {
                     warTurns[i, j]++; warTurns[j, i]++;
-                    ChangeRelation(a, b, 3); // war weariness
+                    if (warTurns[i, j] > MIN_WAR_TURNS / 2)
+                        ChangeRelation(a, b, 1); // war weariness grows slowly once the war drags on
                 }
                 else
                 {
@@ -196,8 +241,12 @@ public class AiManager : MonoBehaviour
                         ReportWar(attacker, target, true);
                     }
                 }
-                // Make peace
-                else if (war && (relation[i, j] >= MAKE_PEACE_SCORE || warTurns[i, j] >= MAX_WAR_TURNS))
+                // Make peace: only after a long war, a few quiet turns and no settlement under occupation
+                else if (war
+                    && warTurns[i, j] >= MIN_WAR_TURNS
+                    && gameMgr.GameTurn - lastCombat[i, j] >= CALM_TURNS
+                    && !IsOccupying(a, b)
+                    && (relation[i, j] >= MAKE_PEACE_SCORE || warTurns[i, j] >= MAX_WAR_TURNS))
                 {
                     SetWar(a, b, false);
                     ChangeRelation(a, b, 10);
@@ -283,12 +332,25 @@ public class AiManager : MonoBehaviour
 
         if (unit.CurHex == null) return false;
 
-        // Land units at war go after the nearest enemy close by
         if (unit.UnitType == UnitType.Land && unit.Strength > 0)
         {
+            // Occupying an enemy settlement: hold position until it falls
+            Town here = unit.CurHex.Town;
+            if (unit.CurHex.HasTown && here != null && here.Faction != unit.Faction && AtWar(unit.Faction, here.Faction))
+                return false;
+
+            // Land units at war go after the nearest enemy close by
             Unit enemy = FindNearestEnemy(unit);
             if (enemy != null)
                 return Engage(unit, enemy);
+
+            // No enemy troops around: march on an undefended enemy settlement
+            Town target = FindUndefendedEnemyTown(unit);
+            if (target != null)
+            {
+                StepToward(unit, target.CurHex, true);
+                return false;
+            }
         }
 
         if (unit.DestinationOnHex != null)
@@ -343,24 +405,57 @@ public class AiManager : MonoBehaviour
             return false;
         }
 
-        // Step to the neighbour that gets us closest
-        Hex bestHex = null;
-        float bestDist = Vector2.Distance(unit.CurHex.Pos, enemy.CurHex.Pos);
+        StepToward(unit, enemy.CurHex, false);
+        return false;
+    }
 
-        foreach (Hex hex in HexCalculator.GetHexAround(hexes, unit.CurHex))
+    // Move one hex closer to 'goal'. allowEnterGoal lets the unit step onto the goal hex itself (an empty enemy town).
+    private void StepToward(Unit unit, Hex goal, bool allowEnterGoal)
+    {
+        Hex bestHex = null;
+        float bestDist = Vector2.Distance(unit.CurHex.Pos, goal.Pos);
+
+        foreach (Hex hex in HexCalculator.GetHexAround(GameManager.instance.AllHexes, unit.CurHex))
         {
             if (hex.MoveCost > unit.MovePoint) continue;
             if (hex.HexType == HexType.Ocean) continue;
             if (hex.UnitsInHex.Exists(u => u.Faction != unit.Faction)) continue;
+            if (IsForeignTown(hex, unit.Faction) && !(allowEnterGoal && hex == goal)) continue;
 
-            float d = Vector2.Distance(hex.Pos, enemy.CurHex.Pos);
+            float d = Vector2.Distance(hex.Pos, goal.Pos);
             if (d < bestDist) { bestDist = d; bestHex = hex; }
         }
 
         if (bestHex != null)
             unit.PrepareMoveToHex(bestHex);
+    }
 
-        return false;
+    private static bool IsForeignTown(Hex hex, Faction f)
+    {
+        return hex.HasTown && hex.Town != null && hex.Town.Faction != f;
+    }
+
+    // Nearest enemy settlement (at war) with no defenders, within range
+    private Town FindUndefendedEnemyTown(Unit unit)
+    {
+        float range = ENGAGE_RANGE * HexStep() + 0.01f;
+        Town best = null;
+        float bestDist = float.MaxValue;
+
+        foreach (Faction f in GameManager.instance.Factions)
+        {
+            if (f == unit.Faction || !AtWar(unit.Faction, f)) continue;
+
+            foreach (Town t in f.Towns)
+            {
+                if (t == null || t.CurHex == null) continue;
+                if (t.CurHex.UnitsInHex.Exists(u => u != null && u.Faction == f)) continue; // defended
+
+                float d = Vector2.Distance(unit.CurHex.Pos, t.CurHex.Pos);
+                if (d <= range && d < bestDist) { bestDist = d; best = t; }
+            }
+        }
+        return best;
     }
 
     private IEnumerator EnemyUnitMoves()
@@ -411,6 +506,7 @@ public class AiManager : MonoBehaviour
             if (unit.UnitType == UnitType.Land  && hex.HexType == HexType.Ocean) continue; // land unit → no sea
             if (unit.UnitType == UnitType.Naval && hex.HexType != HexType.Ocean) continue; // ship → no land
             if (hex.UnitsInHex.Exists(u => u.Faction != unit.Faction)) continue;           // don't walk onto other factions
+            if (IsForeignTown(hex, unit.Faction)) continue;                                // wanderers never walk into foreign towns
 
             canGo.Add(hex);
         }

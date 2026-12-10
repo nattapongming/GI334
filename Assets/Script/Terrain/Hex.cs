@@ -258,6 +258,13 @@ public class Hex : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IP
             Unit curUnit = gameManager.CurUnit;
             if (curUnit == null) return;
 
+            // A foreign town on this hex handles its own attack / occupy rules
+            if (hasTown && town != null && town.Faction != curUnit.Faction)
+            {
+                town.PlayerRightClick();
+                return;
+            }
+
             if (gameManager.CheckIfHexIsAdjacent(gameManager.CurUnit.CurHex, this))
             {
                 Unit target = HexCalculator.CheckIfThisHexHasOtherFactionUnit(this, gameManager.CurUnit.Faction);

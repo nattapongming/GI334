@@ -47,6 +47,14 @@ public class Town : MonoBehaviour, IPointerClickHandler
         townSprite.sprite = fact.TownIcon;
     }
 
+    // Captured: the colony now belongs to another faction
+    public void ChangeOwner(Faction newOwner)
+    {
+        faction = newOwner;
+        flagSprite.sprite = newOwner.FlagIcon;
+        townSprite.sprite = newOwner.TownIcon;
+    }
+
     public void AccumulateToWarehouse()
     {
         for (int i = 0; i < 16; i++)
@@ -64,17 +72,50 @@ public class Town : MonoBehaviour, IPointerClickHandler
         }
 
         if (eventData.button == PointerEventData.InputButton.Right)
+            PlayerRightClick();
+    }
+
+    // Right-click with the selected unit next to this town: move in, attack the defenders, or occupy it
+    public void PlayerRightClick()
+    {
+        Unit unit = gameMgr.CurUnit;
+        if (unit == null || unit.CurHex == null) return;
+        if (!gameMgr.CheckIfHexIsAdjacent(unit.CurHex, curHex)) return;
+
+        if (faction == unit.Faction) // our own town
         {
-            if (gameMgr.CheckIfHexIsAdjacent(gameMgr.CurUnit.CurHex, curHex))
-            {
-                if (faction == gameMgr.PlayerFaction) // same faction as player
-                {
-                    gameMgr.CurUnit.PrepareMoveToHex(curHex);
-                } else
-                {
-                    
-                }
-            }
+            unit.PrepareMoveToHex(curHex);
+            return;
         }
+
+        // Enemy town: the town's own defenders must be beaten first
+        Unit defender = curHex.UnitsInHex.Find(u => u != null && u.Faction == faction);
+        if (defender != null)
+        {
+            if (faction.AtPeaceWithPlayer) gameMgr.ToAttackNationAtPeace(defender);
+            else unit.AttackUnit(curHex, defender);
+            return;
+        }
+
+        // Another nation's troops are already occupying this settlement: don't fight them by mistake
+        Unit third = curHex.UnitsInHex.Find(u => u != null && u.Faction != faction && u.Faction != unit.Faction);
+        if (third != null)
+        {
+            if (!third.Faction.AtPeaceWithPlayer)
+            {
+                unit.AttackUnit(curHex, third); // we're at war with them anyway
+            }
+            else
+            {
+                gameMgr.CurTarget = null;
+                DialogManager.instance.ShowArmyNotice(
+                    $"The {AiManager.NationName(third.Faction.Nation)} are already occupying this settlement.");
+            }
+            return;
+        }
+
+        // Undefended: at war -> walk in and start occupying; at peace -> ask to declare war first
+        if (faction.AtPeaceWithPlayer) gameMgr.ToDeclareWarOnTownOwner(faction);
+        else unit.PrepareMoveToHex(curHex);
     }
 }

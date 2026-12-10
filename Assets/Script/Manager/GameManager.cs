@@ -341,6 +341,9 @@ public class GameManager : MonoBehaviour
 
         EuropeManager.instance.ConsumeEUStock();
 
+        // Settlements held by an enemy count one more turn (capture / destroy after 2)
+        UpdateOccupations();
+
         // New turn pop-up with the date and this turn's news
         UiManager.instance.ShowNewTurnPanel();
 
@@ -370,7 +373,7 @@ public class GameManager : MonoBehaviour
     {
         foreach (Unit unit in faction.Units)
         {
-            if (unit.CurHex == null) continue; 
+            if (!IsOnMap(unit)) continue; // still in Europe / at sea, parked at hex (0,0)
             ClearDarkFogAroundUnit(unit);
         }
     }
@@ -507,11 +510,14 @@ public class GameManager : MonoBehaviour
 
     public void SelectPlayerFirstUnit()
     {
-        if (playerFaction.Units.Count > 0)
+        // First unit that is really on the map (not waiting in Europe)
+        foreach (Unit firstUnit in playerFaction.Units)
         {
-            Unit firstUnit = playerFaction.Units[0];
+            if (!IsOnMap(firstUnit)) continue;
+
             SelectPlayerUnit(firstUnit);
             CameraController.instance.MoveCamera(firstUnit.CurPos);
+            return;
         }
     }
 
@@ -888,13 +894,49 @@ public class GameManager : MonoBehaviour
 
     private void SelectNextPlayerUnit()
     {
-        int i = FindIndexOfCurUnit();
-        i++;
+        int count = playerFaction.Units.Count;
+        int start = FindIndexOfCurUnit();
 
-        if (i >= playerFaction.Units.Count)
-            i = 0;
+        // Skip units that are not on the map (waiting in Europe, sailing, hidden)
+        for (int step = 1; step <= count; step++)
+        {
+            int i = ((start + step) % count + count) % count;
+            if (IsOnMap(playerFaction.Units[i]))
+            {
+                SelectPlayerUnit(playerFaction.Units[i]);
+                return;
+            }
+        }
+    }
 
-        SelectPlayerUnit(playerFaction.Units[i]);
+    // Is this unit actually standing in the New World? (not in Europe, not at sea between continents)
+    private bool IsOnMap(Unit u)
+    {
+        if (u == null) return false;
+
+        if (u.UnitType == UnitType.Naval)
+            return IsShipOnMap((NavalUnit)u);
+
+        LandUnit land = (LandUnit)u;
+        if (EuropeManager.instance.LandUnitsInEurope.Contains(land)) return false; // waiting at the docks
+
+        // Passenger: only on the map if its ship is (a ship docked in / sailing from Europe still sits at hex 0,0)
+        if (land.UnitStatus == UnitStatus.OnBoard)
+            return land.TransportShip != null && IsShipOnMap(land.TransportShip);
+
+        if (land.UnitStatus == UnitStatus.Hidden) return false; // bought / immigrant, parked at hex (0,0)
+        return land.CurHex != null;
+    }
+
+    private bool IsShipOnMap(NavalUnit ship)
+    {
+        if (ship == null || ship.CurHex == null) return false;
+
+        EuropeManager eu = EuropeManager.instance;
+        if (eu.ShipsInEurope.Contains(ship)) return false;
+        if (eu.ShipsToEurope.Exists(t => t.Ship == ship)) return false;
+        if (eu.ShipsFromEurope.Exists(t => t.Ship == ship)) return false;
+        return true;
     }
 
     // Resource Medthod
@@ -1014,6 +1056,8 @@ public class GameManager : MonoBehaviour
         ship.SetUpPosition(hex);
         ship.gameObject.SetActive(true);
         ship.gameObject.transform.position = ship.CurPos;
+        if (ship.UnitStatus == UnitStatus.Hidden)
+            ship.UnitStatus = UnitStatus.None; // bought ship is now a normal ship on the map
 
         // passengers arrive on the map with the ship
         foreach (LandUnit passenger in ship.Passengers)
@@ -1122,6 +1166,15 @@ public class GameManager : MonoBehaviour
     }
 
     // Combat
+
+    // Undefended town of a nation we're at peace with: ask to declare war first (no unit to attack)
+    public void ToDeclareWarOnTownOwner(Faction owner)
+    {
+        curForeignFaction = owner;
+        curTarget = null;
+        DialogManager.instance.ToggleArmyDialog(true);
+        DialogManager.instance.WhetherToDeclareWarOnNation();
+    }
 
     public void ToAttackNationAtPeace(Unit defender)
     {
@@ -1232,6 +1285,151 @@ public class GameManager : MonoBehaviour
         CalculateCombatLogic(attacker, defender);
 
         StartCoroutine(ShowUnitDies(4f, winner, loser));
+    }
+
+    // ===================================================================== Occupation
+    // A settlement is taken by standing in it for OCCUPY_TURNS turns while at war and with no defenders left.
+    // European colony taken by a European nation -> captured. Native village, or any town taken by natives -> destroyed.
+
+    private const int OCCUPY_TURNS = 2;
+    private Dictionary<Town, Faction> occupier = new Dictionary<Town, Faction>();
+    private Dictionary<Town, int> occupyTurns = new Dictionary<Town, int>();
+    private bool occupyHintShown = false;
+
+    private static bool WillCapture(Faction attacker, Town town)
+    {
+        return attacker.IsEuropean && town.Faction.IsEuropean;
+    }
+
+    // Called when any land unit stops on a hex
+    public void CheckEnterEnemyTown(Unit unit, Hex hex)
+    {
+        if (!hex.HasTown || hex.Town == null || hex.Town.Faction == unit.Faction) return;
+        if (unit.Faction != playerFaction || occupyHintShown) return;
+
+        occupyHintShown = true;
+        Town town = hex.Town;
+        string owner = AiManager.NationName(town.Faction.Nation);
+
+        curTarget = null; // Okay on the Army dialog must not start an attack
+        DialogManager.instance.ShowArmyNotice(WillCapture(unit.Faction, town)
+            ? $"Hold this {owner} colony for <color=yellow>{OCCUPY_TURNS} turns</color> to capture it!"
+            : $"Hold this {owner} village for <color=yellow>{OCCUPY_TURNS} turns</color> to burn it. Natives will remember.");
+    }
+
+    // The faction holding this town right now (at war with the owner, no owner units on the hex), or null
+    private Faction GetOccupier(Town town)
+    {
+        Faction found = null;
+        foreach (Unit u in town.CurHex.UnitsInHex)
+        {
+            if (u == null || u.UnitType != UnitType.Land) continue;
+            if (u.Faction == town.Faction) return null; // still defended
+            if (AiManager.instance.AtWar(u.Faction, town.Faction)) found = u.Faction;
+        }
+        return found;
+    }
+
+    private void UpdateOccupations()
+    {
+        foreach (Faction owner in factions)
+        {
+            foreach (Town town in new List<Town>(owner.Towns))
+            {
+                if (town == null || town.CurHex == null) continue;
+
+                Faction occ = GetOccupier(town);
+                if (occ == null)
+                {
+                    occupier.Remove(town);
+                    occupyTurns.Remove(town);
+                    continue;
+                }
+
+                if (!occupier.TryGetValue(town, out Faction prev) || prev != occ)
+                {
+                    occupier[town] = occ;
+                    occupyTurns[town] = 0;
+                }
+                occupyTurns[town]++;
+
+                string ownerName = AiManager.NationName(owner.Nation);
+                string occName = AiManager.NationName(occ.Nation);
+                string what = owner.IsEuropean ? "colony" : "village";
+
+                if (occupyTurns[town] < OCCUPY_TURNS)
+                {
+                    if (occ == playerFaction)
+                        UiManager.instance.AddTurnReport($"Our troops hold the {ownerName} {what} ({occupyTurns[town]}/{OCCUPY_TURNS} turns).");
+                    else if (owner == playerFaction)
+                        UiManager.instance.AddTurnReport($"<color=#FF6A5A>The {occName} are occupying one of our colonies! ({occupyTurns[town]}/{OCCUPY_TURNS})</color>");
+                    continue;
+                }
+
+                occupier.Remove(town);
+                occupyTurns.Remove(town);
+
+                if (WillCapture(occ, town)) CaptureTown(town, occ);
+                else DestroyTown(town, occ);
+
+                CheckFactionEliminated(owner);
+            }
+        }
+    }
+
+    private void CaptureTown(Town town, Faction newOwner)
+    {
+        Faction oldOwner = town.Faction;
+        oldOwner.Towns.Remove(town);
+        newOwner.Towns.Add(town);
+        town.ChangeOwner(newOwner);
+        town.transform.SetParent(newOwner.TownParent);
+
+        if (newOwner == playerFaction)
+            UiManager.instance.AddTurnReport($"<color=#7CFC7C>We have captured the {AiManager.NationName(oldOwner.Nation)} colony!</color>");
+        else if (oldOwner == playerFaction)
+            UiManager.instance.AddTurnReport($"<color=#FF6A5A>The {AiManager.NationName(newOwner.Nation)} have captured one of our colonies!</color>");
+        else if (oldOwner.MetByPlayer || newOwner.MetByPlayer)
+            UiManager.instance.AddTurnReport($"The {AiManager.NationName(newOwner.Nation)} captured a {AiManager.NationName(oldOwner.Nation)} colony.");
+    }
+
+    private void DestroyTown(Town town, Faction attacker)
+    {
+        Faction owner = town.Faction;
+        Hex hex = town.CurHex;
+        bool nativeVillage = !owner.IsEuropean;
+
+        owner.Towns.Remove(town);
+        hex.HasTown = false;
+        hex.Town = null;
+        if (curTown == town) curTown = null;
+        Destroy(town.gameObject);
+
+        // Burning a native village angers every native nation
+        if (nativeVillage)
+            AiManager.instance.OnVillageDestroyed(attacker);
+
+        if (attacker == playerFaction)
+        {
+            int loot = nativeVillage ? 100 : 200;
+            attacker.Money += loot;
+            UiManager.instance.AddTurnReport(nativeVillage
+                ? $"The {AiManager.NationName(owner.Nation)} village was destroyed (+{loot} gold). <color=#FF6A5A>All native nations distrust us now.</color>"
+                : $"The {AiManager.NationName(owner.Nation)} colony was burned (+{loot} gold).");
+        }
+        else if (owner == playerFaction)
+            UiManager.instance.AddTurnReport($"<color=#FF6A5A>The {AiManager.NationName(attacker.Nation)} have burned one of our colonies!</color>");
+        else if (owner.MetByPlayer || attacker.MetByPlayer)
+            UiManager.instance.AddTurnReport($"The {AiManager.NationName(attacker.Nation)} destroyed a {AiManager.NationName(owner.Nation)} settlement.");
+    }
+
+    private void CheckFactionEliminated(Faction f)
+    {
+        if (f == playerFaction) return;
+        if (f.Towns.Count > 0 || f.Units.Count > 0) return;
+
+        if (f.MetByPlayer)
+            UiManager.instance.AddTurnReport($"The {AiManager.NationName(f.Nation)} have been eliminated.");
     }
 
     // AI vs AI battle: same strength rule, no combat panel, result goes to the new turn news

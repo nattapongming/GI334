@@ -138,6 +138,9 @@ public class DialogManager : MonoBehaviour
         GameManager.instance.CurForeignFaction.MetByPlayer = true;
         GameManager.instance.CurForeignFaction.AtPeaceWithPlayer = flag;
 
+        if (!flag) // we chose war at first contact
+            AiManager.instance.OnWarDeclared(GameManager.instance.PlayerFaction, GameManager.instance.CurForeignFaction);
+
         if (flag)
             ToggleForeignDialog(false);
         else
@@ -208,6 +211,13 @@ public class DialogManager : MonoBehaviour
         dialogs[2].gameObject.SetActive(flag);
     }
 
+    // Army advisor message with only an Okay button (e.g. how occupation works)
+    public void ShowArmyNotice(string text)
+    {
+        ToggleArmyDialog(true);
+        dialogs[2].ShowNotiText(text);
+    }
+
     public void WhetherToDeclareWarOnNation()
     {
         GameManager.instance.CurForeignFaction.MetByPlayer = true;
@@ -217,6 +227,7 @@ public class DialogManager : MonoBehaviour
     public void LetsDeclarWarOnThem()
     {
         GameManager.instance.CurForeignFaction.AtPeaceWithPlayer = false;
+        AiManager.instance.OnWarDeclared(GameManager.instance.PlayerFaction, GameManager.instance.CurForeignFaction);
         dialogs[2].YouHaveDeclaredWarByAttack(GameManager.instance.CurForeignFaction);
     }
 

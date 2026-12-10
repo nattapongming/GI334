@@ -124,6 +124,8 @@ public class LandUnit : Unit
 
             if (faction == gameMgr.PlayerFaction)
                 gameMgr.CheckIfFirstTimeMakeLandfall(curHex);
+
+            gameMgr.CheckEnterEnemyTown(this, hex); // stepping into an enemy settlement starts an occupation
             return;
         }
 
