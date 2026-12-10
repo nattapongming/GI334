@@ -94,6 +94,48 @@ public class UiManager : MonoBehaviour
     [SerializeField] TMP_Text moneyText;
     [SerializeField] TMP_Text moneyEuropeText;
 
+    // Name panel: date / turn and player faction + flag (Town and Europe panels)
+    [SerializeField] TMP_Text dateText;
+    [SerializeField] TMP_Text dateEuropeText;
+    [SerializeField] TMP_Text factionText;
+    [SerializeField] TMP_Text factionEuropeText;
+    [SerializeField] Image flagImage;
+    [SerializeField] Image flagEuropeImage;
+
+    [Header("Production")]
+    [SerializeField] private GameObject productionPanel; // production chain / terrain resource table (R key)
+    public GameObject ProductionPanel { get { return productionPanel; } }
+
+    [Header("Unit HUD")]
+    [SerializeField] private GameObject unitHud; // bottom-left plank: selected unit + terrain
+    [SerializeField] private Image hudUnitImage;
+    [SerializeField] private Image hudFlagImage;
+    [SerializeField] private TMP_Text hudNameText;
+    [SerializeField] private TMP_Text hudStatText;
+    [SerializeField] private TMP_Text hudExtraText;
+    [SerializeField] private TMP_Text hudTerrainText;
+    [SerializeField] private Image[] hudYieldIcons;
+    [SerializeField] private TMP_Text[] hudYieldTexts;
+    private Hex hoverHex;
+    private Unit hoverUnit; // foreign unit under the mouse
+    private int hudStateHash;
+
+    [Header("Relations")]
+    [SerializeField] private GameObject relationsPanel; // faction relations table (F key)
+    public GameObject RelationsPanel { get { return relationsPanel; } }
+    [SerializeField] private Image[] relFlag;
+    [SerializeField] private Image[] relLeader;
+    [SerializeField] private TMP_Text[] relName;
+    [SerializeField] private TMP_Text[] relStatus;
+
+    [Header("New Turn")]
+    [SerializeField] private GameObject newTurnPanel; // wooden plank pop-up shown when the player's turn starts
+    [SerializeField] private TMP_Text newTurnDateText;
+    [SerializeField] private TMP_Text newTurnReportText;
+    [SerializeField] private Image newTurnFlagImage;
+    [SerializeField] private Image newTurnLeaderImage;
+    private List<string> turnReport = new List<string>(); // news collected while the turn changes
+
     [Header("Europe")]
     [SerializeField] private GameObject europePanel;
 
@@ -273,6 +315,12 @@ public class UiManager : MonoBehaviour
             DisableAllCargoSlots(cargoSlots);
             DeleteAllCargoDragsInSlots(cargoSlots);
         }
+        else
+        {
+            ToggleProductionPanel(false);
+            ToggleRelationsPanel(false);
+        }
+
         townPanel.SetActive(show);
     }
 
@@ -288,6 +336,8 @@ public class UiManager : MonoBehaviour
             inEurope = false;
         } else
         {
+            ToggleProductionPanel(false);
+            ToggleRelationsPanel(false);
             townPanel.SetActive(false);
             europePanel.SetActive(true);
             inEurope = true;
@@ -405,6 +455,335 @@ public class UiManager : MonoBehaviour
         if (townPanel.activeInHierarchy) ToggleTownPanel(false);
 
         if (europePanel.activeInHierarchy) ToggleEuropePanel(false);
+
+        ToggleProductionPanel(false);
+        ToggleNewTurnPanel(false);
+        ToggleRelationsPanel(false);
+    }
+
+    // Relations panel (F key): every faction, how they feel about us and who they fight
+
+    public void ToggleRelationsPanel(bool flag)
+    {
+        if (relationsPanel == null) return;
+
+        if (flag) RefreshRelationsPanel();
+        relationsPanel.SetActive(flag);
+    }
+
+    public void CheckRelationsPanel()
+    {
+        if (relationsPanel == null) return;
+
+        if (relationsPanel.activeInHierarchy)
+        {
+            ToggleRelationsPanel(false);
+            return;
+        }
+
+        if (townPanel.activeInHierarchy) ToggleTownPanel(false);
+        if (europePanel.activeInHierarchy) ToggleEuropePanel(false);
+        ToggleProductionPanel(false);
+
+        ToggleRelationsPanel(true);
+    }
+
+    private void RefreshRelationsPanel()
+    {
+        GameManager gameMgr = GameManager.instance;
+        Faction player = gameMgr.PlayerFaction;
+
+        // Europeans first, then natives
+        List<Faction> others = new List<Faction>();
+        foreach (Faction f in gameMgr.Factions) if (f != player && f.IsEuropean) others.Add(f);
+        foreach (Faction f in gameMgr.Factions) if (f != player && !f.IsEuropean) others.Add(f);
+
+        for (int k = 0; k < relName.Length; k++)
+        {
+            GameObject row = relName[k].transform.parent.gameObject;
+            bool used = k < others.Count;
+            row.SetActive(used);
+            if (!used) continue;
+
+            Faction f = others[k];
+            bool met = f.MetByPlayer;
+            bool gone = f.Units.Count == 0 && f.Towns.Count == 0;
+
+            relFlag[k].sprite = f.FlagIcon;
+            relFlag[k].color = met ? Color.white : new Color(0.4f, 0.4f, 0.4f, 1f);
+
+            relLeader[k].sprite = f.LeaderSprite;
+            relLeader[k].color = met ? Color.white : new Color(0f, 0f, 0f, 0.85f); // silhouette until we meet them
+
+            relName[k].text = AiManager.NationName(f.Nation) + (f.IsEuropean ? "" : " <size=70%><color=#C8B89A>(native)</color></size>");
+
+            if (gone)
+                relStatus[k].text = "<color=#C8B89A>Eliminated</color>";
+            else if (!met)
+                relStatus[k].text = "<color=#C8B89A>Not yet met</color>";
+            else if (f.AtPeaceWithPlayer)
+                relStatus[k].text = "<color=#7CFC7C>At peace</color>";
+            else
+                relStatus[k].text = "<color=#FF6A5A>At war</color>";
+        }
+    }
+
+    // Unit HUD: selected unit stats + terrain under it (or under the mouse)
+
+    void LateUpdate()
+    {
+        RefreshUnitHud();
+    }
+
+    public void SetHoverHex(Hex hex)
+    {
+        hoverHex = hex;
+    }
+
+    public void ClearHoverHex(Hex hex)
+    {
+        if (hoverHex == hex) hoverHex = null;
+    }
+
+    public void SetHoverUnit(Unit unit)
+    {
+        hoverUnit = unit;
+    }
+
+    public void ClearHoverUnit(Unit unit)
+    {
+        if (hoverUnit == unit) hoverUnit = null;
+    }
+
+    private void RefreshUnitHud()
+    {
+        if (unitHud == null || GameManager.instance == null) return;
+
+        GameManager gameMgr = GameManager.instance;
+        Unit selected = gameMgr.CurUnit;
+
+        if (selected != null && (selected.Faction != gameMgr.PlayerFaction || !selected.gameObject.activeInHierarchy))
+            selected = null;
+
+        // A foreign unit under the mouse takes over the HUD while it is visible to us
+        Unit foreign = hoverUnit;
+        if (foreign != null && (foreign.Faction == gameMgr.PlayerFaction || !foreign.IsSeenByPlayer()))
+            foreign = null;
+
+        // The hex under a unit usually gets the mouse first, so also look for a foreign unit on the hovered hex
+        if (foreign == null && hoverHex != null)
+        {
+            foreach (Unit u in hoverHex.UnitsInHex)
+            {
+                if (u != null && u.Faction != gameMgr.PlayerFaction && u.IsSeenByPlayer())
+                {
+                    foreign = u;
+                    break;
+                }
+            }
+        }
+
+        Unit unit = foreign != null ? foreign : selected;
+        bool show = unit != null;
+
+        if (unitHud.activeSelf != show) unitHud.SetActive(show);
+        if (!show) return;
+
+        Hex hex = foreign != null ? foreign.CurHex : (hoverHex != null ? hoverHex : unit.CurHex);
+
+        // Only rebuild the texts when something changed
+        int state = System.HashCode.Combine(unit.GetInstanceID(), unit.MovePoint, unit.UnitStatus, unit.Strength,
+            hex != null ? hex.GetInstanceID() : 0, hex != null && hex.IsExplored, hex != null && hex.HasForest, hex != null && hex.HasTown);
+        state = System.HashCode.Combine(state, unit.Faction.AtPeaceWithPlayer, unit.Faction.MetByPlayer);
+        if (state == hudStateHash) return;
+        hudStateHash = state;
+
+        // Unit
+        hudUnitImage.sprite = unit.UnitSprite.sprite;
+        hudFlagImage.sprite = unit.Faction.FlagIcon;
+
+        if (foreign != null)
+        {
+            // Foreign unit: only what we could see from outside
+            hudNameText.text = $"{unit.UnitName} <size=70%><color=#C8B89A>(Foreign)</color></size>";
+            hudStatText.text = $"Strength <color=yellow>{unit.Strength}</color>    Vision <color=yellow>{unit.VisualRange}</color>";
+
+            string relation;
+            if (!unit.Faction.MetByPlayer) relation = "<color=#C8B89A>Not yet met</color>";
+            else if (unit.Faction.AtPeaceWithPlayer) relation = "<color=#7CFC7C>At peace</color>";
+            else relation = "<color=#FF6A5A>At war</color>";
+            hudExtraText.text = $"{GetNationName(unit.Faction.Nation)}  ·  {relation}";
+
+            RefreshHudTerrain(hex);
+            return;
+        }
+
+        hudNameText.text = unit.UnitName;
+        hudStatText.text = $"Strength <color=yellow>{unit.Strength}</color>    " +
+            $"Moves <color=yellow>{unit.MovePoint}/{unit.MovePointMax}</color>    " +
+            $"Vision <color=yellow>{unit.VisualRange}</color>";
+
+        string extra = "Status: " + GetUnitStatusText(unit.UnitStatus);
+        if (unit.UnitType == UnitType.Land)
+        {
+            LandUnit land = (LandUnit)unit;
+            extra += $"\nTools {land.ToolsNum}  ·  Muskets {land.MusketsNum}  ·  Horses {land.HorseNum}";
+        }
+        else
+        {
+            NavalUnit ship = (NavalUnit)unit;
+            int cargoUsed = ship.CargoList.FindAll(c => c.Quantity > 0).Count;
+            extra += $"\nHolds {cargoUsed + ship.Passengers.Count}/{ship.CargoHoldNum}  ·  Passengers {ship.Passengers.Count}";
+        }
+        hudExtraText.text = extra;
+
+        // Terrain
+        RefreshHudTerrain(hex);
+    }
+
+    private void RefreshHudTerrain(Hex hex)
+    {
+        int shown = 0;
+
+        if (hex == null)
+        {
+            hudTerrainText.text = "";
+        }
+        else if (!hex.IsExplored)
+        {
+            hudTerrainText.text = "Unexplored land";
+        }
+        else
+        {
+            string name = string.IsNullOrEmpty(hex.HexName) ? hex.HexType.ToString() : hex.HexName;
+            string tags = "";
+            if (hex.HasForest) tags += "  ·  Forest";
+            if (hex.HasRiver) tags += "  ·  River";
+            if (hex.HasTown) tags += "  ·  Settlement";
+            hudTerrainText.text = $"<color=yellow>{name}</color>{tags}     Move cost {hex.MoveCost}";
+
+            // Resources this tile gives (icon + amount)
+            int[] yields = hex.ResourceYields;
+            for (int i = 0; yields != null && i < yields.Length && shown < hudYieldIcons.Length; i++)
+            {
+                if (yields[i] <= 0) continue;
+                hudYieldIcons[shown].sprite = GameManager.instance.ProductDatas[i].icons[0];
+                hudYieldTexts[shown].text = yields[i].ToString();
+                hudYieldIcons[shown].gameObject.SetActive(true);
+                shown++;
+            }
+        }
+
+        for (int i = shown; i < hudYieldIcons.Length; i++)
+            hudYieldIcons[i].gameObject.SetActive(false);
+    }
+
+    private string GetUnitStatusText(UnitStatus status)
+    {
+        switch (status)
+        {
+            case UnitStatus.Fortified: return "Fortified";
+            case UnitStatus.Clearing: return "Clearing forest";
+            case UnitStatus.Building: return "Building settlement";
+            case UnitStatus.OnBoard: return "On board a ship";
+            case UnitStatus.ToBoard: return "Waiting to board";
+            case UnitStatus.WorkInField: return "Working in the field";
+            case UnitStatus.WorkInTown: return "Working in town";
+            case UnitStatus.Hidden: return "In Europe";
+            default: return "Ready";
+        }
+    }
+
+    // HUD buttons
+
+    public void HudEndTurn()
+    {
+        if (!GameManager.instance.PlayerTurn) return; // AI is still moving
+        GameManager.instance.EndTurn();
+    }
+
+    // New turn pop-up: date, turn and the news of this turn
+
+    public void ClearTurnReport()
+    {
+        turnReport.Clear();
+    }
+
+    public void AddTurnReport(string line)
+    {
+        turnReport.Add(line);
+    }
+
+    public void ShowNewTurnPanel()
+    {
+        if (newTurnPanel == null) return;
+
+        GameManager gameMgr = GameManager.instance;
+        Faction player = gameMgr.PlayerFaction;
+
+        if (newTurnDateText != null)
+            newTurnDateText.text = $"{gameMgr.GetDateText()}  -  Turn {gameMgr.GameTurn + 1}";
+
+        if (newTurnFlagImage != null)
+            newTurnFlagImage.sprite = player.FlagIcon;
+
+        if (newTurnLeaderImage != null && player.LeaderSprite != null)
+            newTurnLeaderImage.sprite = player.LeaderSprite;
+
+        if (newTurnReportText != null)
+        {
+            const int MAX_LINES = 8; // keep the board readable when many prices change
+
+            if (turnReport.Count == 0)
+                newTurnReportText.text = "A quiet season. No news from Europe, Governor.";
+            else if (turnReport.Count <= MAX_LINES)
+                newTurnReportText.text = "- " + string.Join("\n- ", turnReport);
+            else
+                newTurnReportText.text = "- " + string.Join("\n- ", turnReport.GetRange(0, MAX_LINES - 1))
+                    + $"\n- ...and {turnReport.Count - (MAX_LINES - 1)} more news.";
+        }
+
+        newTurnPanel.SetActive(true);
+    }
+
+    public void ToggleNewTurnPanel(bool flag)
+    {
+        if (newTurnPanel == null) return;
+
+        newTurnPanel.SetActive(flag);
+    }
+
+    public bool IsNewTurnPanelOpen()
+    {
+        return newTurnPanel != null && newTurnPanel.activeInHierarchy;
+    }
+
+    // Production panel (R key): shows the production chains / which terrain gives which resource
+
+    public void ToggleProductionPanel(bool flag)
+    {
+        if (productionPanel == null) return;
+
+        productionPanel.SetActive(flag);
+    }
+
+    public void CheckProductionPanel()
+    {
+        if (productionPanel == null) return;
+
+        if (productionPanel.activeInHierarchy)
+        {
+            ToggleProductionPanel(false);
+        }
+        else
+        {
+            // Only one big panel at a time: close Town / Europe first
+            if (townPanel.activeInHierarchy) ToggleTownPanel(false);
+            if (europePanel.activeInHierarchy) ToggleEuropePanel(false);
+            ToggleRelationsPanel(false);
+
+            ToggleProductionPanel(true);
+        }
     }
 
     public void SetupStockslots(Hex hex)
@@ -638,11 +1017,35 @@ public class UiManager : MonoBehaviour
     public void UpdateMoneyText()
     {
         moneyText.text = $"{GameManager.instance.PlayerFaction.Money}";
+        UpdateNamePanel(dateText, factionText, flagImage);
     }
 
     public void UpdateMoneyEuropeText()
     {
         moneyEuropeText.text = $"{GameManager.instance.PlayerFaction.Money}";
+        UpdateNamePanel(dateEuropeText, factionEuropeText, flagEuropeImage);
+    }
+
+    // Date / turn and faction + flag shown next to the money
+
+    private void UpdateNamePanel(TMP_Text date, TMP_Text faction, Image flag)
+    {
+        GameManager gameMgr = GameManager.instance;
+
+        if (date != null)
+            date.text = $"{gameMgr.GetDateText()}  -  Turn {gameMgr.GameTurn + 1}";
+
+        if (faction != null)
+            faction.text = GetNationName(gameMgr.PlayerFaction.Nation);
+
+        if (flag != null)
+            flag.sprite = gameMgr.PlayerFaction.FlagIcon;
+    }
+
+    private string GetNationName(Nation nation)
+    {
+        if (nation == Nation.Netherland) return "Netherlands";
+        return nation.ToString();
     }
 
     // Colony Medthod

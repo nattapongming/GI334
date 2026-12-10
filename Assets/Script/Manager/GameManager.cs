@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
 
     private bool firstColonyBuilt = false; // has player built the first colony?
     public bool FirstColonyBuilt { get { return firstColonyBuilt; } set { firstColonyBuilt = value; } }
+    private bool showFirstColonyPending = false; // show first colony panel at the start of the next player turn
 
     private bool firstGoodsToEurope = false; // has player shipped goods back to Europe?
     public bool FirstGoodsToEurope { get { return firstGoodsToEurope; } set { firstGoodsToEurope = value; } }
@@ -109,6 +110,11 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private int gameTurn;
     public int GameTurn { get { return gameTurn; } set { gameTurn = value;} }
+
+    // Calendar: game starts in 1492 (Columbus reaches the New World), 1 turn = 1 year.
+    // From 1600 colonies grow, so each year is split into Spring and Autumn (2 turns per year).
+    private const int START_YEAR = 1492;
+    private const int SEASON_START_YEAR = 1600;
     
     // Player turn
 
@@ -164,6 +170,9 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // Script reload during Play mode clears static instances: skip input until they're back
+        if (UiManager.instance == null || Keyboard.current == null) return;
+
         if (Keyboard.current.iKey.wasPressedThisFrame)
         {
             ToggleHexText();
@@ -177,6 +186,24 @@ public class GameManager : MonoBehaviour
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
             EuropePanel();
+
+        // R = Resources / production table (P is used by units to clear forest)
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+            UiManager.instance.CheckProductionPanel();
+
+        // F = Factions / relations table
+        if (Keyboard.current.fKey.wasPressedThisFrame)
+            UiManager.instance.CheckRelationsPanel();
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            UiManager.instance.ToggleProductionPanel(false);
+            UiManager.instance.ToggleRelationsPanel(false);
+        }
+
+        // Close the new turn pop-up with Space (Enter is used by units to enter a town)
+        if (UiManager.instance.IsNewTurnPanelOpen() && Keyboard.current.spaceKey.wasPressedThisFrame)
+            UiManager.instance.ToggleNewTurnPanel(false);
     }
 
     public void EuropePanel()
@@ -258,7 +285,8 @@ public class GameManager : MonoBehaviour
         if (firstColonyBuilt == false
         && faction == playerFaction)
         {
-            DialogManager.instance.ToggleFirstColonyEvent(true);
+            // Town is built during the AI phase, so wait and show the panel when the player's turn starts
+            showFirstColonyPending = true;
             firstColonyBuilt = true;
         }
     }
@@ -276,6 +304,18 @@ public class GameManager : MonoBehaviour
 
     // Turn method
 
+    public string GetDateText()
+    {
+        int yearlyTurns = SEASON_START_YEAR - START_YEAR;
+
+        if (gameTurn < yearlyTurns)
+            return $"{START_YEAR + gameTurn}";
+
+        int seasonTurn = gameTurn - yearlyTurns;
+        string season = seasonTurn % 2 == 0 ? "Spring" : "Autumn";
+        return $"{season} {SEASON_START_YEAR + seasonTurn / 2}";
+    }
+
     public void EndTurn()
     {
         if (curUnit != null)
@@ -284,6 +324,7 @@ public class GameManager : MonoBehaviour
         UiManager.instance.CheckActiveUIPanel();
 
         Debug.Log("EndTurn");
+        UiManager.instance.ClearTurnReport(); // start collecting news for the next turn pop-up
         playerTurn = false;
         AiManager.instance.StartAiTurn();
     }
@@ -299,6 +340,16 @@ public class GameManager : MonoBehaviour
         EuropeManager.instance.UpdateShipInTransitTurn();
 
         EuropeManager.instance.ConsumeEUStock();
+
+        // New turn pop-up with the date and this turn's news
+        UiManager.instance.ShowNewTurnPanel();
+
+        // First colony was built during the turn change, show it now that it's the player's turn
+        if (showFirstColonyPending)
+        {
+            DialogManager.instance.ToggleFirstColonyEvent(true);
+            showFirstColonyPending = false;
+        }
     }
 
     // Unit method
@@ -694,28 +745,71 @@ public class GameManager : MonoBehaviour
         UiManager.instance.SetupCurrentTown(curTown.CurHex, aroundHexes);
     }
 
+    // Historical homelands of each native nation on this map.
+    // The map is a simplified Americas: y = 30 is the equator, north is up, the Atlantic is on the east (right).
+    // x is given as a fraction of the land width (0 = far west, 1 = east coast).
+    private struct NativeRegion
+    {
+        public float xFrom, xTo;
+        public int yFrom, yTo;
+        public HexType[] preferred; // terrain the nation favours (e.g. Inca in the Andes hills)
+
+        public NativeRegion(float xFrom, float xTo, int yFrom, int yTo, params HexType[] preferred)
+        {
+            this.xFrom = xFrom; this.xTo = xTo; this.yFrom = yFrom; this.yTo = yTo; this.preferred = preferred;
+        }
+    }
+
+    private NativeRegion GetNativeRegion(Nation nation)
+    {
+        switch (nation)
+        {
+            case Nation.Huron:    return new NativeRegion(0.55f, 1.00f, 47, 53);                  // Great Lakes forests
+            case Nation.Iroquois: return new NativeRegion(0.60f, 1.00f, 41, 47);                  // North-east woodlands
+            case Nation.Sioux:    return new NativeRegion(0.15f, 0.55f, 40, 49, HexType.Prairie);  // Great Plains
+            case Nation.Apache:   return new NativeRegion(0.00f, 0.35f, 35, 40, HexType.Desert, HexType.Savanna); // South-west
+            case Nation.Aztec:    return new NativeRegion(0.15f, 0.55f, 31, 35, HexType.Hills);    // Central Mexico highlands
+            case Nation.Maya:     return new NativeRegion(0.60f, 1.00f, 29, 33);                  // Yucatan / Central America
+            case Nation.Tupi:     return new NativeRegion(0.65f, 1.00f, 15, 27);                  // Brazil Atlantic coast
+            case Nation.Inca:     return new NativeRegion(0.00f, 0.30f, 12, 26, HexType.Hills);    // Andes mountains
+            default:              return new NativeRegion(0.00f, 1.00f, 0, HEIGHT - 1);           // anywhere
+        }
+    }
+
     private void GenerateAllNativeTowns()
     {
-        for (int i = 5; i < factions.Length; i++)
+        int landMax = oceanEdgeIndex - 4; // last column that is always land
+
+        foreach (Faction faction in factions)
         {
+            if (faction.IsEuropean) continue;
+
+            NativeRegion region = GetNativeRegion(faction.Nation);
+            int xMin = Mathf.RoundToInt(region.xFrom * landMax);
+            int xMax = Mathf.RoundToInt(region.xTo * landMax);
+
             nativeTownNum = Random.Range(5, 10);
+            int built = 0;
 
-            for (int j = 0; j < nativeTownNum; j++)
+            for (int attempt = 0; attempt < 80 && built < nativeTownNum; attempt++)
             {
-                int landEdge = oceanEdgeIndex - 1;
-
-                int x = Random.Range(0, landEdge);
-                int y = Random.Range(0, HEIGHT);
+                int x = Random.Range(xMin, xMax + 1);
+                int y = Random.Range(region.yFrom, region.yTo + 1);
                 Hex hex = allHexes[x, y];
 
-                if (HexCalculator.CheckIfHexAroundHasTown(allHexes, hex))
+                if (hex.HexType == HexType.Mountain || hex.HexType == HexType.Ocean || hex.HexType == HexType.Arctic)
                     continue;
 
-                if (hex.HexType == HexType.Mountain || hex.HexType == HexType.Ocean)
+                if (hex.HasTown || HexCalculator.CheckIfHexAroundHasTown(allHexes, hex))
                     continue;
 
-                    if (hex.HexType != HexType.Ocean)
-                    GenerateTown(factions[i], hex);
+                // Favour the nation's home terrain: reject other terrain half of the time during early attempts
+                if (region.preferred.Length > 0 && attempt < 40
+                    && System.Array.IndexOf(region.preferred, hex.HexType) < 0 && Random.value < 0.5f)
+                    continue;
+
+                GenerateTown(faction, hex);
+                built++;
             }
         }
     }
@@ -1130,12 +1224,31 @@ public class GameManager : MonoBehaviour
 
     public void StartCombat(Unit attacker, Unit defender)
     {
+        AiManager.instance.OnAttack(attacker.Faction, defender.Faction); // attacks hurt relations
+
         DialogManager.instance.CombatAnalysisInit(attacker, defender);
         StartCoroutine(ShowCausaltyReportWait(0.5f));
 
         CalculateCombatLogic(attacker, defender);
 
         StartCoroutine(ShowUnitDies(4f, winner, loser));
+    }
+
+    // AI vs AI battle: same strength rule, no combat panel, result goes to the new turn news
+    public void ResolveAiCombat(Unit attacker, Unit defender)
+    {
+        AiManager.instance.OnAttack(attacker.Faction, defender.Faction);
+        attacker.MovePoint = 0;
+
+        CalculateCombatLogic(attacker, defender);
+        Unit won = winner;
+        Unit lost = loser;
+
+        if (attacker.Faction.MetByPlayer || defender.Faction.MetByPlayer)
+            UiManager.instance.AddTurnReport(
+                $"Battle: the {AiManager.NationName(won.Faction.Nation)} {won.UnitName} defeated the {AiManager.NationName(lost.Faction.Nation)} {lost.UnitName}.");
+
+        SetupDeadUnit(lost);
     }
 
     // Dialog

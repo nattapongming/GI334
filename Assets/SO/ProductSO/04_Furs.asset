@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Fur
   icons:
   - {fileID: 21300000, guid: d43c195c88b92d548aa10079db71f26e, type: 3}
+  startBit: 4
+  startAsk: 6

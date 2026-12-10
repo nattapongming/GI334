@@ -20,7 +20,7 @@ public enum HexType
     Mountain
 }
 
-public class Hex : MonoBehaviour, IPointerClickHandler
+public class Hex : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField]
     private int x;
@@ -206,6 +206,20 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         ToggleDark(false);
         visible = true;
 
+    }
+
+    // Explored = no black fog (seen at least once)
+    public bool IsExplored { get { return !darkSprite.gameObject.activeSelf; } }
+
+    // HUD: show this hex's terrain while the mouse is over it
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        UiManager.instance.SetHoverHex(this);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        UiManager.instance.ClearHoverHex(this);
     }
 
     public void SeenHex()

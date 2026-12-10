@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 73b40ceab463b4d4bb0c33a034f6cd09
+guid: 5cf84da422ff4f64283add7107c470ea
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8435439380358298809
-    second: SpainViceroy_0
+      213: -6945904436484981659
+    second: Rum Distiller_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -96,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SpainViceroy_0
+      name: Rum Distiller_0
       rect:
         serializedVersion: 2
-        x: 147
-        y: 41
-        width: 474
-        height: 904
+        x: 23
+        y: 10
+        width: 720
+        height: 1009
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7430761939c4fea80800000000000000
-      internalID: -8435439380358298809
+      spriteID: 56cb08b47b03b9f90800000000000000
+      internalID: -6945904436484981659
       vertices: []
       indices: 
       edges: []
@@ -135,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SpainViceroy_0: -8435439380358298809
+      Rum Distiller_0: -6945904436484981659
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Rum
   icons:
   - {fileID: 21300000, guid: b76f24e239265354cb64cc10904d7b6e, type: 3}
+  startBit: 10
+  startAsk: 12

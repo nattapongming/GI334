@@ -876,6 +876,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Portugal
       objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -174
+      objectReference: {fileID: 0}
     - target: {fileID: 3648896711938921353, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -888,6 +896,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 7952334023598614901, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: a6a16f89e4718b24bb3f1fa5a6a9cdb3, type: 3}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_IsOn
       value: 0
@@ -1113,6 +1125,14 @@ PrefabInstance:
       propertyPath: m_text
       value: France
       objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -174
+      objectReference: {fileID: 0}
     - target: {fileID: 3648896711938921353, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -1125,6 +1145,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 7952334023598614901, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 4cd608839f4e1c44cbe6544071e3f306, type: 3}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_IsOn
       value: 0
@@ -2569,7 +2593,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.0005983527}
+  m_AnchoredPosition: {x: 0, y: 0.00008289738}
   m_SizeDelta: {x: 0, y: 715}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1224028599
@@ -3743,6 +3767,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Netherland
       objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -192
+      objectReference: {fileID: 0}
     - target: {fileID: 3648896711938921353, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -3755,6 +3787,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 7952334023598614901, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bc36ac0fb58045d468bf7a51ffd09187, type: 3}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_IsOn
       value: 0
@@ -3980,6 +4016,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Spain
       objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3111117801061278150, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -179
+      objectReference: {fileID: 0}
     - target: {fileID: 3648896711938921353, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -3992,6 +4036,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 7952334023598614901, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 73b40ceab463b4d4bb0c33a034f6cd09, type: 3}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_IsOn
       value: 0
@@ -4549,46 +4597,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1224028598}
     m_Modifications:
-    - target: {fileID: 6581929018902467192, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 6581929018902467192, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 100
-      objectReference: {fileID: 0}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Group
       value: 
       objectReference: {fileID: 785052544}
     - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 369538671}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: SelectEuropeNation
-      objectReference: {fileID: 0}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: SelectNation, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 8458059286271464936, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 8732198431581124000, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4673,10 +4689,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: NationCard
       objectReference: {fileID: 0}
-    - target: {fileID: 8943088336614830364, guid: 12e4582b3e32894458903afdf217b3e3, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: 2d76d60e9f164bcba085f81511c82bff, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

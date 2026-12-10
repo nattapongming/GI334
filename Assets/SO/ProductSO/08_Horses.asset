@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Horse
   icons:
   - {fileID: 21300000, guid: d83f0d3738655fa4a8a3b91b45ff3c8c, type: 3}
+  startBit: 2
+  startAsk: 5

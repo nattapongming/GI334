@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Silver
   icons:
   - {fileID: 21300000, guid: 168510a67d33566488e0ac4012d709f4, type: 3}
+  startBit: 16
+  startAsk: 18

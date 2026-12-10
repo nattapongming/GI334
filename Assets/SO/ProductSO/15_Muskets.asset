@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Musket
   icons:
   - {fileID: 21300000, guid: c0fa63e29ed58784597b9f109a16780a, type: 3}
+  startBit: 3
+  startAsk: 4

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4cd608839f4e1c44cbe6544071e3f306
+guid: 91176ea485b1cbe44bb789ccea884de4
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7715994317820501200
-    second: FranceViceroy_0
+      213: -1476235005862887333
+    second: NewTurnBoard_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -96,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FranceViceroy_0
+      name: NewTurnBoard_0
       rect:
         serializedVersion: 2
-        x: 170
-        y: 40
-        width: 441
-        height: 909
+        x: 0
+        y: 0
+        width: 1000
+        height: 620
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 033606d8c084be490800000000000000
-      internalID: -7715994317820501200
+      spriteID: b50cb86651c538be0800000000000000
+      internalID: -1476235005862887333
       vertices: []
       indices: 
       edges: []
@@ -135,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      FranceViceroy_0: -7715994317820501200
+      NewTurnBoard_0: -1476235005862887333
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

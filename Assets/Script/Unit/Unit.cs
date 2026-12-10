@@ -23,7 +23,7 @@ public enum UnitStatus
     ToBoard
 }
 
-public class Unit : MonoBehaviour, IPointerClickHandler
+public class Unit : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     // Basic info
 
@@ -240,7 +240,24 @@ public class Unit : MonoBehaviour, IPointerClickHandler
         flagSprite.gameObject.SetActive(flag);
     }
 
+    // Can the player see this unit? (its sprite is shown on an explored hex, not under black fog)
+    public bool IsSeenByPlayer()
+    {
+        return unitSprite.gameObject.activeInHierarchy && curHex != null && curHex.IsExplored;
+    }
+
     // Input Methods
+
+    // HUD: show a foreign unit's info while the mouse is over it
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        UiManager.instance.SetHoverUnit(this);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        UiManager.instance.ClearHoverUnit(this);
+    }
 
     public void OnPointerClick(PointerEventData eventData)
     {

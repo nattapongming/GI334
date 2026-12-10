@@ -16,3 +16,5 @@ MonoBehaviour:
   productName: Sugar
   icons:
   - {fileID: 21300000, guid: 48644220cf744f04e86469305a8f9b74, type: 3}
+  startBit: 4
+  startAsk: 6

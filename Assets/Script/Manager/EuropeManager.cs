@@ -105,6 +105,8 @@ public class EuropeManager : MonoBehaviour
                 // First time bringing goods back to sell in Europe
                 GameManager.instance.CheckIfFirstGoodsToEurope(shipsInTransit.Ship);
 
+                UiManager.instance.AddTurnReport($"Our <color=yellow>{shipsInTransit.Ship.UnitName}</color> has arrived in Europe.");
+
                 // Passenger arrives Europe
                 foreach (LandUnit passenger in shipsInTransit.Ship.Passengers)
                 {
@@ -148,6 +150,8 @@ public class EuropeManager : MonoBehaviour
         {
             shipsFromEurope.Remove(shipReachNW);
             GameManager.instance.CheckToGenerateShipFromEurope(shipReachNW.Ship);
+
+            UiManager.instance.AddTurnReport($"Our <color=yellow>{shipReachNW.Ship.UnitName}</color> has reached the New World.");
         }
 
         UiManager.instance.RefreshEuropePanel();
@@ -162,7 +166,11 @@ public class EuropeManager : MonoBehaviour
         europeStocks[i].UpdatePrice(diffPrice);
 
         if (diffPrice != 0)
-            DialogManager.instance.PriceChangeNotification(i, europeStocks[i].BidPrice);
+        {
+            // Shown in the new turn pop-up instead of a separate Trade dialog
+            UiManager.instance.AddTurnReport(
+                $"<color=yellow>{GameManager.instance.ProductDatas[i].productName}</color> now sells for {europeStocks[i].BidPrice} in Europe.");
+        }
     }
 
     public void ConsumeEUStock()
@@ -185,7 +193,10 @@ public class EuropeManager : MonoBehaviour
             if (id == 3 || id == 4) //Indian
                 return;
                 UiManager.instance.CreateRandomImmigrantsUnitDragInEuropePort(id);
-                DialogManager.instance.ImmigrrantsNotification(id);
+
+                // Shown in the new turn pop-up instead of a separate Religious dialog
+                UiManager.instance.AddTurnReport(
+                    $"New immigrants (<color=yellow>{GameManager.instance.LandUnitData[id].unitName}</color>) are waiting at the docks in Europe.");
         }
     }
 

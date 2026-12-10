@@ -17,8 +17,8 @@ MonoBehaviour:
   strength: 1
   movePointMax: 3
   visualRange: 1
-  unitIcon: {fileID: 21300000, guid: cc4ced715d4b3f24bbfd8d1494609a2b, type: 3}
+  unitIcon: {fileID: 21300000, guid: 5cef6f0f155556f4fb7a1b40396dd4c1, type: 3}
   armed: 0
   hasMusket: 0
   hasHorse: 0
-  price: 0
+  price: 2000
